@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Engine Computational Calculator</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Graphing and Advanced Engineering Math Modules -->
+    <script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.1/lib/browser/math.js"></script>
+    <script>
+        window.MathJax = {
+          tex: {
+            inlineMath: [['$', '$'], ['\\(', '\\)']],
+            displayMath: [['$$', '$$'], ['\\[', '\\]']]
+          },
+          svg: { fontCache: 'global' }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+</head>
+<body>
+    <div class="calculator-container full-desktop-grid">
+        <!-- Main Panel -->
+        <main class="calculator">
+            <!-- Header Controls -->
+            <header class="calc-header">
+                <div class="header-left">
+                    <button id="deg-rad-toggle" class="badge-btn" onclick="toggleAngleMode()">DEG</button>
+                    <button id="base-mode-indicator" class="badge-btn hidden-mode">DEC</button>
+                </div>
+                <div class="header-right">
+                    <span id="memory-indicator" class="badge hidden">M</span>
+                    <button class="icon-btn" onclick="openConstantsModal()">🧪 Constants</button>
+                    <button id="theme-toggle" class="icon-btn" onclick="toggleTheme()">🌙</button>
+                </div>
+            </header>
+
+            <!-- Display Screen Module -->
+            <section class="display-area">
+                <div id="latex-preview" class="latex-preview-track"></div>
+                <div id="history-display" class="expression-track"></div>
+                <input type="text" id="display" readonly placeholder="0">
+            </section>
+
+            <!-- Global Mode Switcher Bar -->
+            <nav class="mode-switcher">
+                <button class="mode-tab active" onclick="switchMode('sci')">🔬 Sci</button>
+                <button class="mode-tab" onclick="switchMode('base-n')">💻 Base-N</button>
+                <button class="mode-tab" onclick="switchMode('graph')">📈 Graphing</button>
+                <button class="mode-tab" onclick="switchMode('vector')">📏 Vector</button>
+                <button class="mode-tab" onclick="switchMode('cas-calc')">🧮 CAS & Calc</button>
+                <button class="mode-tab" onclick="switchMode('convert')">⚖️ Convert</button>
+                <button class="mode-tab" onclick="switchMode('matrix')">📊 Matrix</button>
+                <button class="mode-tab" onclick="switchMode('solver')">🧩 Solver</button>
+                <button class="mode-tab" onclick="switchMode('finance')">💵 Finance</button>
+            </nav>
+
+            <!-- MODE 1: Scientific Pad -->
+            <div id="panel-sci" class="mode-panel">
+                <div class="memory-row">
+                    <button onclick="clearMemory()">MC</button>
+                    <button onclick="recallMemory()">MR</button>
+                    <button onclick="addToMemory()">M+</button>
+                    <button onclick="subtractFromMemory()">M-</button>
+                </div>
+                <div class="buttons border-grid">
+                    <!-- Row 1 -->
+                    <button onclick="toggleShift()" id="shift-btn" class="util-btn">2nd</button>
+                    <button onclick="appendValue('(')" class="util-btn" aria-label="open parenthesis">(</button>
+                    <button onclick="appendValue('7')" class="num-btn">7</button>
+                    <button onclick="appendValue('8')" class="num-btn">8</button>
+                    <button onclick="appendValue('9')" class="num-btn">9</button>
+                    <button onclick="appendValue('÷')" class="op-btn" aria-label="divide">÷</button>
+
+                    <!-- Row 2 -->
+                    <button onclick="handleTrig('sin')" class="math-btn"><span class="primary-fn">sin</span><span class="shift-fn hidden">sin⁻¹</span></button>
+                    <button onclick="appendValue(')')" class="util-btn" aria-label="close parenthesis">)</button>
+                    <button onclick="appendValue('4')" class="num-btn">4</button>
+                    <button onclick="appendValue('5')" class="num-btn">5</button>
+                    <button onclick="appendValue('6')" class="num-btn">6</button>
+                    <button onclick="appendValue('×')" class="op-btn" aria-label="multiply">×</button>
+
+                    <!-- Row 3 -->
+                    <button onclick="handleTrig('cos')" class="math-btn"><span class="primary-fn">cos</span><span class="shift-fn hidden">cos⁻¹</span></button>
+                    <button onclick="handleRoot()" class="math-btn" aria-label="square root">√</button>
+                    <button onclick="appendValue('1')" class="num-btn">1</button>
+                    <button onclick="appendValue('2')" class="num-btn">2</button>
+                    <button onclick="appendValue('3')" class="num-btn">3</button>
+                    <button onclick="appendValue('-')" class="op-btn" aria-label="subtract">−</button>
+
+                    <!-- Row 4 -->
+                    <button onclick="handleTrig('tan')" class="math-btn"><span class="primary-fn">tan</span><span class="shift-fn hidden">tan⁻¹</span></button>
+                    <button onclick="handlePower('square')" class="math-btn" aria-label="square"><span class="primary-fn">x²</span><span class="shift-fn hidden" aria-label="cube">x³</span></button>
+                    <button onclick="appendValue('0')" class="num-btn">0</button>
+                    <button onclick="appendValue('.')" class="num-btn">.</button>
+                    <button onclick="calculate()" class="equal-btn" aria-label="equals">=</button>
+                    <button onclick="appendValue('+')" class="op-btn" aria-label="add">+</button>
+
+                    <!-- Row 5 -->
+                    <button onclick="handleLog('ln')" class="math-btn"><span class="primary-fn">ln</span><span class="shift-fn hidden" aria-label="e to the power of x">eˣ</span></button>
+                    <button onclick="handleLog('log')" class="math-btn"><span class="primary-fn">log</span><span class="shift-fn hidden" aria-label="10 to the power of x">10ˣ</span></button>
+                    <button onclick="clearDisplay()" class="action-btn" aria-label="clear">C</button>
+                    <button onclick="deleteLast()" class="action-btn" aria-label="backspace">⌫</button>
+                    <button onclick="appendPi()" class="num-btn" aria-label="pi">π</button>
+                    <button onclick="appendValue('^')" class="math-btn" aria-label="power">xʸ</button>
+
+                    <!-- Row 6 -->
+                    <button onclick="openExplainModal()" class="util-btn" style="grid-column: span 6;">🤖 Explain Steps</button>
+                </div>
+            </div>
+
+            <!-- MODE 2: Base-N Programmer Pad -->
+            <div id="panel-base-n" class="mode-panel hidden">
+                <div class="base-selector-row">
+                    <button onclick="setBase(16)" id="base-hex">HEX</button>
+                    <button onclick="setBase(10)" id="base-dec" class="active-base">DEC</button>
+                    <button onclick="setBase(8)" id="base-oct">OCT</button>
+                    <button onclick="setBase(2)" id="base-bin">BIN</button>
+                </div>
+                <div class="buttons border-grid">
+                    <!-- Row 1 -->
+                    <button onclick="appendHex('A')" class="hex-btn" disabled>A</button>
+                    <button onclick="appendHex('B')" class="hex-btn" disabled>B</button>
+                    <button onclick="appendValue('7')" class="num-btn base-digit">7</button>
+                    <button onclick="appendValue('8')" class="num-btn base-digit">8</button>
+                    <button onclick="appendValue('9')" class="num-btn base-digit">9</button>
+                    <button onclick="clearDisplay()" class="action-btn" aria-label="clear">C</button>
+
+                    <!-- Row 2 -->
+                    <button onclick="appendHex('C')" class="hex-btn" disabled>C</button>
+                    <button onclick="appendHex('D')" class="hex-btn" disabled>D</button>
+                    <button onclick="appendValue('4')" class="num-btn base-digit">4</button>
+                    <button onclick="appendValue('5')" class="num-btn base-digit">5</button>
+                    <button onclick="appendValue('6')" class="num-btn base-digit">6</button>
+                    <button onclick="deleteLast()" class="action-btn" aria-label="backspace">⌫</button>
+
+                    <!-- Row 3 -->
+                    <button onclick="appendHex('E')" class="hex-btn" disabled>E</button>
+                    <button onclick="appendHex('F')" class="hex-btn" disabled>F</button>
+                    <button onclick="appendValue('1')" class="num-btn base-digit">1</button>
+                    <button onclick="appendValue('2')" class="num-btn base-digit">2</button>
+                    <button onclick="appendValue('3')" class="num-btn base-digit">3</button>
+                    <button onclick="appendValue('÷')" class="op-btn" aria-label="divide">÷</button>
+
+                    <!-- Row 4 -->
+                    <button onclick="appendBitwise('&')" class="op-btn">AND</button>
+                    <button onclick="appendBitwise('|')" class="op-btn">OR</button>
+                    <button onclick="appendValue('0')" class="num-btn base-digit double-col-span">0</button>
+                    <button onclick="appendValue('×')" class="op-btn" aria-label="multiply">×</button>
+                    <button onclick="appendValue('-')" class="op-btn" aria-label="subtract">−</button>
+
+                    <!-- Row 5 -->
+                    <button onclick="appendBitwise('^')" class="op-btn">XOR</button>
+                    <button onclick="handleNot()" class="op-btn">NOT</button>
+                    <button onclick="appendBitwise('<<')" class="op-btn" aria-label="left shift">&lt;&lt;</button>
+                    <button onclick="appendBitwise('>>')" class="op-btn" aria-label="right shift">&gt;&gt;</button>
+                    <button onclick="appendValue('+')" class="op-btn" aria-label="add">+</button>
+                    <button onclick="calculateBaseN()" class="equal-btn" aria-label="equals">=</button>
+                </div>
+            </div>
+
+            <!-- MODE 3: Interactive Graphing Viewport Setup -->
+            <div id="panel-graph" class="mode-panel hidden">
+                <div class="input-form">
+                    <label>Graphing Mode</label>
+                    <select id="graph-dimension" onchange="toggleGraphType()">
+                        <option value="2d">2D Function</option>
+                        <option value="parametric">2D Parametric</option>
+                        <option value="polar">2D Polar</option>
+                        <option value="3d">3D Function</option>
+                    </select>
+
+                    <div id="graph-inputs-2d">
+                        <label>Functions y = f(x)</label>
+                        <div id="function-inputs-container">
+                            <div class="function-input-row">
+                                <input type="text" class="graph-expr-input" value="sin(x)" placeholder="e.g., x^2">
+                                <button class="remove-btn" onclick="removeFunctionInput(this)">×</button>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addFunctionInput()">+ Add Function</button>
+                    </div>
+
+                    <div id="graph-inputs-parametric" class="hidden">
+                        <label>Parametric Equations</label>
+                        <input type="text" id="graph-expr-xt" value="cos(t)" placeholder="x(t), e.g., cos(t)">
+                        <input type="text" id="graph-expr-yt" value="sin(t)" placeholder="y(t), e.g., sin(t)">
+                    </div>
+
+                    <div id="graph-inputs-polar" class="hidden">
+                        <label>Polar Equation r = f(θ)</label>
+                        <input type="text" id="graph-expr-polar" value="1 - sin(t)" placeholder="e.g., 1 - sin(t)">
+                    </div>
+
+                    <div id="graph-inputs-3d" class="hidden">
+                        <label>3D Equation z = f(x, y)</label>
+                        <input type="text" id="graph-expr-3d" value="sin(sqrt(x^2 + y^2))" placeholder="e.g., sin(x) * cos(y)">
+                    </div>
+
+                    <div id="slider-container" class="hidden">
+                        <label>Constant Transformation Coefficient (a): <span id="slider-val">1</span></label>
+                        <input type="range" id="graph-constant-a" min="-5" max="5" step="0.1" value="1" oninput="plotGraph()">
+                    </div>
+                    <button class="action-submit-btn" onclick="plotGraph()">Generate Render</button>
+                </div>
+            </div>
+
+            <!-- MODE 9: Vector Lab -->
+            <div id="panel-vector" class="mode-panel hidden">
+                <div class="input-form">
+                    <label>Vector A (comma-separated)</label>
+                    <input type="text" id="vector-a" placeholder="e.g., 3, 4, 0">
+                    <label>Vector B (comma-separated)</label>
+                    <input type="text" id="vector-b" placeholder="e.g., 5, 0, 12">
+                </div>
+                <div class="solver-btn-row" style="margin-top: 12px;">
+                    <button onclick="runVectorOp('dot')">Dot Product</button>
+                    <button onclick="runVectorOp('cross')">Cross Product</button>
+                </div>
+                <div class="solver-btn-row">
+                    <button onclick="runVectorOp('normA')">Magnitude |A|</button>
+                    <button onclick="runVectorOp('normB')">Magnitude |B|</button>
+                    <button onclick="runVectorOp('angle')">Angle θ</button>
+                </div>
+                <div id="vector-output" class="custom-output-box">Vector results...</div>
+            </div>
+
+            <!-- MODE 4: Symbolic CAS & Calculus Engine -->
+            <div id="panel-cas-calc" class="mode-panel hidden">
+                <div class="tabs-sub-nav">
+                    <button id="sub-tab-cas" class="sub-tab active" onclick="switchSubCAS('cas')">Symbolic CAS</button>
+                    <button id="sub-tab-calculus" class="sub-tab" onclick="switchSubCAS('calculus')">Calculus Lab</button>
+                    <button id="sub-tab-complex" class="sub-tab" onclick="switchSubCAS('complex')">Complex Numbers</button>
+                </div>
+
+                <!-- Sub CAS: Factoring, Simplification, Variables -->
+                <div id="sub-panel-cas" class="sub-solver-content">
+                    <input type="text" id="cas-input" placeholder="e.g., expand((x + 2) * (x - 3)) or simplify(2x / 4)">
+                    <div class="solver-btn-row">
+                        <button onclick="runCASOp('expand')">Expand</button>
+                        <button onclick="runCASOp('simplify')">Simplify</button>
+                        <button onclick="runCASOp('rationalize')">Rationalize</button>
+                    </div>
+                </div>
+
+                <!-- Sub Calculus: Integrals, Derivatives, Series -->
+                <div id="sub-panel-calculus" class="sub-solver-content hidden">
+                    <select id="calc-type" onchange="toggleCalcInputs()">
+                        <option value="derivative">Derivative Slope at Point</option>
+                        <option value="integral">Definite Integral (Numerical)</option>
+                    </select>
+                    <input type="text" id="calc-expr" placeholder="Function expression e.g., x^2">
+                    <div id="calc-inputs-row" class="equation-inline-form">
+                        <input type="number" id="calc-at" placeholder="x value" step="any">
+                    </div>
+                    <button onclick="runCalculus()" class="action-submit-btn">Evaluate Operations</button>
+                </div>
+
+                <!-- Sub Complex Numbers -->
+                <div id="sub-panel-complex" class="sub-solver-content hidden">
+                    <input type="text" id="complex-input" placeholder="e.g., (3 + 2i) * (1 - 4i)">
+                    <div class="solver-btn-row">
+                        <button onclick="runComplexOp('evaluate')">Evaluate</button>
+                        <button onclick="runComplexOp('polar')">To Polar Form</button>
+                        <button onclick="runComplexOp('rectangular')">To Rect Form</button>
+                    </div>
+                </div>
+                <div id="cas-output" class="custom-output-box">Operational data stream output...</div>
+            </div>
+
+            <!-- MODE 5: Universal Converter Suite -->
+            <div id="panel-convert" class="mode-panel hidden">
+                <div class="input-form">
+                    <label>Category</label>
+                    <select id="convert-category" onchange="updateConverterUnits()">
+                        <option value="length">📏 Length & Distance</option>
+                        <option value="weight">⚖️ Weight & Mass</option>
+                        <option value="temp">🌡️ Temperature</option>
+                        <option value="data">💾 Data Storage</option>
+                        <option value="currency">💱 Live Currency (USD Base)</option>
+                    </select>
+                    
+                    <label>From</label>
+                    <select id="convert-from"></select>
+                    <input type="number" id="convert-input" placeholder="Enter value" oninput="runConversion()">
+
+                    <label>To</label>
+                    <select id="convert-to"></select>
+                    <div id="convert-result" class="custom-output-box">0.00</div>
+                </div>
+            </div>
+
+            <!-- MODE 6: Matrix Algebra Lab -->
+            <div id="panel-matrix" class="mode-panel hidden">
+                <div class="matrix-panel-dual">
+                    <div>
+                        <label>Matrix A</label>
+                        <select id="matrix-size-a" onchange="buildMatrixInputs('a')">
+                            <option value="2">2x2</option> <option value="3">3x3</option>
+                        </select>
+                        <div id="matrix-grid-a" class="matrix-input-grid"></div>
+                    </div>
+                    <div>
+                        <label>Matrix B</label>
+                        <select id="matrix-size-b" onchange="buildMatrixInputs('b')">
+                            <option value="2">2x2</option> <option value="3">3x3</option>
+                        </select>
+                        <div id="matrix-grid-b" class="matrix-input-grid"></div>
+                    </div>
+                </div>
+                <div class="solver-btn-row" style="margin-top: 12px;">
+                    <button onclick="runMatrixOp('add')">A + B</button> <button onclick="runMatrixOp('sub')">A - B</button> <button onclick="runMatrixOp('mul')">A × B</button>
+                </div>
+                <div class="solver-btn-row">
+                    <button onclick="runMatrixOp('det')">det(A)</button> <button onclick="runMatrixOp('inv')">inv(A)</button> <button onclick="runMatrixOp('eig')">eig(A)</button>
+                </div>
+                <div id="matrix-result-container" class="custom-output-box long-text">Result will appear here...</div>
+            </div>
+
+            <!-- MODE 7: Stats, Probability Distributions, Solvers -->
+            <div id="panel-solver" class="mode-panel hidden">
+                <div class="tabs-sub-nav">
+                    <button id="sub-tab-stats" class="sub-tab active" onclick="switchSubSolver('stats')">Statistics</button>
+                    <button id="sub-tab-prob" class="sub-tab" onclick="switchSubSolver('prob')">Probability</button>
+                    <button id="sub-tab-quad" class="sub-tab" onclick="switchSubSolver('quad')">Quadratic</button>
+                    <button id="sub-tab-poly" class="sub-tab" onclick="switchSubSolver('poly')">Polynomial</button>
+                    <button id="sub-tab-linear" class="sub-tab" onclick="switchSubSolver('linear')">Linear System</button>
+                    <button id="sub-tab-regression" class="sub-tab" onclick="switchSubSolver('regression')">📈 Regression</button>
+                    <button id="sub-tab-truthtable" class="sub-tab" onclick="switchSubSolver('truthtable')">🔢 Truth Table</button>
+                </div>
+                
+                <!-- Sub-Panel: Stats -->
+                <div id="sub-panel-stats" class="sub-solver-content">
+                    <input type="text" id="stats-input" placeholder="e.g. 10, 20, 30, 40">
+                    <label class="file-upload-label">
+                        Import from CSV
+                        <input type="file" class="file-input" onchange="handleFileSelect(event, 'stats-input')">
+                    </label>
+                    <div class="solver-btn-row">
+                        <button onclick="runStats('mean')">Mean</button>
+                        <button onclick="runStats('median')">Median</button>
+                        <button onclick="runStats('std')">Std Dev</button>
+                        <button onclick="runStats('sum')">Sum</button>
+                    </div>
+                </div>
+
+                <!-- Sub-Panel: Probability Suite -->
+                <div id="sub-panel-prob" class="sub-solver-content hidden">
+                    <select id="prob-type" onchange="toggleProbInputs()">
+                        <option value="ncr">Combinatorics (nCr / nPr)</option>
+                        <option value="normal">Normal Distribution (Z-Score)</option>
+                    </select>
+                    <div id="prob-inputs" class="equation-stack-form">
+                        <input type="number" id="prob-n" placeholder="n / Mean">
+                        <input type="number" id="prob-r" placeholder="r / Std Dev">
+                        <input type="number" id="prob-x" class="hidden" placeholder="Value X">
+                    </div>
+                    <div class="solver-btn-row">
+                        <button onclick="runProbability('ncr')">Calculate Combinations (nCr)</button>
+                        <button onclick="runProbability('npr')">Calculate Permutations (nPr)</button>
+                        <button id="prob-eval-btn" class="hidden" onclick="runProbability('normal')">Calculate Probability</button>
+                    </div>
+                </div>
+
+                <!-- Sub-Panel: Quadratic -->
+                <div id="sub-panel-quad" class="sub-solver-content hidden">
+                    <div class="equation-inline-form">
+                        <input type="number" id="quad-a" placeholder="a"><span>x² +</span>
+                        <input type="number" id="quad-b" placeholder="b"><span>x +</span>
+                        <input type="number" id="quad-c" placeholder="c"><span>= 0</span>
+                    </div>
+                    <button onclick="solveQuadratic()" class="action-submit-btn">Solve Roots</button>
+                </div>
+
+                <!-- Sub-Panel: Polynomial -->
+                <div id="sub-panel-poly" class="sub-solver-content hidden">
+                    <label>Coefficients (comma-separated, highest power first)</label>
+                    <input type="text" id="poly-coeffs" placeholder="e.g., 1, -6, 11, -6 for x³-6x²+11x-6">
+                    <button onclick="solvePolynomial()" class="action-submit-btn">Find Roots</button>
+                </div>
+
+                <!-- Sub-Panel: Linear -->
+                <div id="sub-panel-linear" class="sub-solver-content hidden">
+                    <div class="equation-stack-form">
+                        <div>
+                            <input type="number" id="lin-a1" placeholder="a1">x + 
+                            <input type="number" id="lin-b1" placeholder="b1">y = 
+                            <input type="number" id="lin-c1" placeholder="c1">
+                        </div>
+                        <div style="margin-top: 8px;">
+                            <input type="number" id="lin-a2" placeholder="a2">x + 
+                            <input type="number" id="lin-b2" placeholder="b2">y = 
+                            <input type="number" id="lin-c2" placeholder="c2">
+                        </div>
+                    </div>
+                    <button onclick="solveLinearSystem()" class="action-submit-btn">Solve System</button>
+                </div>
+
+                <!-- Sub-Panel: Regression -->
+                <div id="sub-panel-regression" class="sub-solver-content hidden">
+                    <select id="regression-type">
+                        <option value="linear">Linear Regression (y=ax+b)</option>
+                    </select>
+                    <div class="equation-stack-form">
+                        <label>X-Values (comma-separated)</label>
+                        <input type="text" id="regression-x" placeholder="1, 2, 3, 4, 5">
+                        <label>Y-Values (comma-separated)</label>
+                        <input type="text" id="regression-y" placeholder="2, 4.1, 5.9, 8, 10.2">
+                        <label class="file-upload-label">
+                            Import from CSV
+                            <input type="file" class="file-input" onchange="handleFileSelect(event, ['regression-x', 'regression-y'])">
+                        </label>
+                    </div>
+                    <button onclick="runRegression()" class="action-submit-btn">Calculate & Plot</button>
+                </div>
+
+                <!-- Sub-Panel: Truth Table -->
+                <div id="sub-panel-truthtable" class="sub-solver-content hidden">
+                    <input type="text" id="truthtable-expr" placeholder="e.g., (A and B) or not C">
+                    <button onclick="generateTruthTable()" class="action-submit-btn">Generate Table</button>
+                </div>
+                <div id="solver-output" class="custom-output-box">Output results...</div>
+            </div>
+
+            <!-- MODE 8: Financial Tool Suite -->
+            <div id="panel-finance" class="mode-panel hidden">
+                <div class="tabs-sub-nav">
+                    <button id="sub-tab-loan" class="sub-tab active" onclick="switchSubFinance('loan')">Mortgage</button>
+                    <button id="sub-tab-tvm" class="sub-tab" onclick="switchSubFinance('tvm')">TVM Solver</button>
+                    <button id="sub-tab-split" class="sub-tab" onclick="switchSubFinance('split')">Split Bill</button>
+                </div>
+
+                <!-- Sub Finance: Loan -->
+                <div id="sub-panel-loan" class="sub-solver-content">
+                    <input type="number" id="loan-amount" placeholder="Principal Amount ($)">
+                    <input type="number" id="loan-rate" placeholder="Annual Interest Rate (%)">
+                    <input type="number" id="loan-term" placeholder="Term (Years)">
+                    <button onclick="calculateMortgage()" class="action-submit-btn">Calculate Payments</button>
+                </div>
+
+                <!-- Sub Finance: TVM -->
+                <div id="sub-panel-tvm" class="sub-solver-content hidden">
+                    <div class="tvm-row"><label>Periods (N)</label><input type="number" id="tvm-n"><button onclick="solveTVM('n')">CPT</button></div>
+                    <div class="tvm-row"><label>Interest/Year (I/Y)</label><input type="number" id="tvm-iy"><button onclick="solveTVM('iy')">CPT</button></div>
+                    <div class="tvm-row"><label>Present Value (PV)</label><input type="number" id="tvm-pv"><button onclick="solveTVM('pv')">CPT</button></div>
+                    <div class="tvm-row"><label>Payment (PMT)</label><input type="number" id="tvm-pmt"><button onclick="solveTVM('pmt')">CPT</button></div>
+                    <div class="tvm-row"><label>Future Value (FV)</label><input type="number" id="tvm-fv"><button onclick="solveTVM('fv')">CPT</button></div>
+                </div>
+
+                <!-- Sub Finance: Split Bill -->
+                <div id="sub-panel-split" class="sub-solver-content hidden">
+                    <input type="number" id="bill-amount" placeholder="Total Bill ($)">
+                    <input type="number" id="bill-tip" placeholder="Tip Percentage (%)" value="15">
+                    <input type="number" id="bill-people" placeholder="Number of People" value="1">
+                    <button onclick="calculateSplitBill()" class="action-submit-btn">Split Bill</button>
+                </div>
+
+                <div id="finance-output" class="custom-output-box">Financial outputs...</div>
+            </div>
+        </main>
+
+        <!-- Symmetrical Split Screen Visualizer Area Layout (Graph Render Engine Hooks In Here) -->
+        <section class="visualizer-panel">
+            <div id="graphing-viewport-root">
+                <div class="viewport-placeholder">
+                    <p>📈 Interactive Spatial Graphing Canvas Viewport</p>
+                    <span>Switch to Graphing mode above to plot dynamic function variables in this viewport field.</span>
+                </div>
+            </div>
+            
+            <!-- Dashboard Variable Registry & Formula Library Area -->
+            <div class="dashboard-extras border-top-divider">
+                <div class="extra-block">
+                    <h4>🧠 Dashboard Bookmark Variable Registry</h4>
+                    <div class="registry-grid">
+                        <div class="reg-item">A: <input type="number" id="reg-var-A" value="0" onchange="saveRegisterVar('A')"></div>
+                        <div class="reg-item">B: <input type="number" id="reg-var-B" value="0" onchange="saveRegisterVar('B')"></div>
+                        <div class="reg-item">X: <input type="number" id="reg-var-X" value="0" onchange="saveRegisterVar('X')"></div>
+                        <div class="reg-item">Y: <input type="number" id="reg-var-Y" value="0" onchange="saveRegisterVar('Y')"></div>
+                    </div>
+                </div>
+                <div class="extra-block" style="margin-top:14px;">
+                    <h4>📜 Bookmark Formula Library</h4>
+                    <div class="formula-bank">
+                        <button onclick="injectFormula('(-b + sqrt(b^2 - 4*a*c)) / (2*a)')">Quadratic Formula</button>
+                        <button onclick="injectFormula('8.987e9 * (Q1 * Q2) / r^2')">Coulomb's Law</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sidebar Panel for Live Calculation Logs -->
+        <aside class="history-sidebar">
+            <h3>Calculation History</h3>
+            <div id="history-log-container">
+                <p class="empty-msg">No history recorded yet</p>
+            </div>
+            <button id="clear-hist-btn" onclick="clearHistoryLog()">Clear History</button>
+        </aside>
+    </div>
+
+    <!-- Constants Modal Overlay -->
+    <div id="constants-modal" class="modal-overlay hidden" onclick="closeConstantsModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <h3>🧪 Built-in Scientific Constants</h3>
+            <ul class="constants-list">
+                <li onclick="injectConstant(299792458)"><strong>Speed of Light (c):</strong> 299,792,458 m/s</li>
+                <li onclick="injectConstant(6.62607015e-34)"><strong>Planck's (h):</strong> 6.62607e-34 J·s</li>
+                <li onclick="injectConstant(6.6743e-11)"><strong>Gravitational (G):</strong> 6.6743e-11 m³/kg·s²</li>
+                <li onclick="injectConstant(6.02214076e23)"><strong>Avogadro (Nₐ):</strong> 6.02214e23 mol⁻¹</li>
+            </ul>
+            <button class="action-submit-btn" onclick="closeConstantsModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Explanation Modal -->
+    <div id="explanation-modal" class="modal-overlay hidden" onclick="closeExplainModal()">
+        <div class="modal-card" style="width: 480px;" onclick="event.stopPropagation()">
+            <h3>🤖 Expression Explainer</h3>
+            <div id="explanation-content" class="custom-output-box long-text" style="margin-top: 16px; max-height: 400px; overflow-y: auto;"></div>
+            <button class="action-submit-btn" style="margin-top: 16px;" onclick="closeExplainModal()">Close</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
